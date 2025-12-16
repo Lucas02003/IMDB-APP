@@ -1,0 +1,153 @@
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+  SafeAreaView
+} from 'react-native';
+
+const API_KEY = '648eef148ca72aa64c8013a8b2b5cef8';
+const API_BASE = 'https://api.themoviedb.org/3';
+const IMAGE_BASE = 'https://image.tmdb.org/t/p/w300';
+
+export default function App() {
+  const [movies, setMovies] = useState([]);
+  const [selectedMovie, setSelectedMovie] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/movie/popular?api_key=${API_KEY}`)
+      .then(res => res.json())
+      .then(data => {
+        setMovies(data.results || []);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.center}>
+        <ActivityIndicator size="large" />
+        <Text>Loading movies...</Text>
+      </SafeAreaView>
+    );
+  }
+
+  // DETAILS SCREEN
+  if (selectedMovie) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <ScrollView>
+          <TouchableOpacity onPress={() => setSelectedMovie(null)}>
+            <Text style={styles.back}>← Back</Text>
+          </TouchableOpacity>
+
+          <Image
+            source={{ uri: IMAGE_BASE + selectedMovie.poster_path }}
+            style={styles.poster}
+          />
+
+          <Text style={styles.title}>{selectedMovie.title}</Text>
+          <Text style={styles.meta}>⭐ {selectedMovie.vote_average}</Text>
+          <Text style={styles.meta}>Release: {selectedMovie.release_date}</Text>
+
+          <Text style={styles.overview}>{selectedMovie.overview}</Text>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // HOME SCREEN
+  return (
+    <SafeAreaView style={styles.container}>
+      <Text style={styles.header}>Popular Movies</Text>
+
+      <ScrollView contentContainerStyle={styles.grid}>
+        {movies.map(movie => (
+          <TouchableOpacity
+            key={movie.id}
+            style={styles.card}
+            onPress={() => setSelectedMovie(movie)}
+          >
+            <Image
+              source={{ uri: IMAGE_BASE + movie.poster_path }}
+              style={styles.cardImg}
+            />
+            <Text style={styles.cardTitle} numberOfLines={2}>
+              {movie.title}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#111',
+    padding: 12
+  },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  header: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 12
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between'
+  },
+  card: {
+    width: '48%',
+    marginBottom: 16
+  },
+  cardImg: {
+    width: '100%',
+    height: 260,
+    borderRadius: 12
+  },
+  cardTitle: {
+    color: '#fff',
+    marginTop: 6,
+    fontWeight: '600'
+  },
+  back: {
+    color: '#4da6ff',
+    fontSize: 18,
+    marginBottom: 10
+  },
+  poster: {
+    width: '100%',
+    height: 450,
+    borderRadius: 14,
+    marginBottom: 16
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 6
+  },
+  meta: {
+    color: '#ccc',
+    marginBottom: 6
+  },
+  overview: {
+    color: '#eee',
+    fontSize: 16,
+    lineHeight: 22,
+    marginTop: 10
+  }
+});
